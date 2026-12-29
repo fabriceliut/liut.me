@@ -54,10 +54,10 @@ Self-hosted (woff2 latin), `font-display: swap`, preload des 2 familles critique
 ### Button (accent, pill)
 | État | Style |
 |---|---|
-| default | bg accent, texte blanc, `rounded-full` |
-| hover | `bg-[#6457E5]`, glow accent |
+| default | bg accent-strong (`#6457E5`), texte blanc (contraste ≈ 5,2:1), liseré accent, `rounded-full` |
+| hover | liseré accent-light, glow accent |
 | focus-visible | ring 2px accent, offset 3px |
-| active | `scale(.95)` |
+| active | `scale(.98)` |
 | disabled | opacité réduite, pas de glow |
 
 ### Card (surface)
@@ -134,3 +134,11 @@ Pour itérer sur ce système :
 - Un seul set d'icônes SVG inline. Logo = SVG/webp custom.
 - Animations : `transform`/`opacity` uniquement, easing entrée `--ease-in: cubic-bezier(.16,1,.3,1)`.
 - Le fichier source à éditer est **[`index.html`](index.html) à la racine** (jamais `_site/`). Puis `npm run build` régénère `_site/`.
+
+### Finitions au scroll
+
+- Duo, Méthode et Offres : entrée unique de 8 px, opacité .84 → 1, 320 ms avec décalage 0–80 ms (aucun délai sur petit écran).
+- Expérience : micro-rebond du repère de la timeline, une fois ; texte toujours visible.
+- Navigation : repère actif positionné indépendamment du flux pour ne pas déplacer les liens.
+- Flèches des offres : déplacement de 2 px au survol ou au focus ; aucune animation de décoration continue.
+- Aucune librairie supplémentaire, pas de motion imposé au hero, contenu visible sans JS et respect de `prefers-reduced-motion`.

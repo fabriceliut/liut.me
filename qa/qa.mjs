@@ -16,6 +16,12 @@ const ok = (name, cond, detail = '') => {
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH || (existsSync('/usr/local/bin/chromium') ? '/usr/local/bin/chromium' : undefined);
 const browser = await chromium.launch({ executablePath });
 const context = await browser.newContext();
+if (process.env.QA_OFFLINE_FAVICONS === '1') {
+  // Neutral favicon fixture for isolated CI; default still checks live S2.
+  const icon = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0PYAAAAASUVORK5CYII=', 'base64');
+  await context.route(/^https:\/\/www\.google\.com\/s2\/favicons\?/, r => r.fulfill({ contentType: 'image/png', body: icon }));
+  console.log('QA: S2 isolé (fixture locale)');
+}
 const page = await context.newPage();
 const consoleErrors = [];
 const badRequests = [];

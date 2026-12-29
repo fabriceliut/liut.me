@@ -55,14 +55,15 @@
 /* Bouton principal (« Prendre 45 min ») — taille et ombre restent dans le HTML */
 @layer components {
   .btn-primary {
-    @apply border border-accent bg-accent text-white cursor-pointer transition-all duration-300 hover:bg-accent-strong active:scale-95;
+    @apply border border-accent bg-accent-strong text-white cursor-pointer hover:border-accent-light active:scale-[.98];
+    transition: border-color .2s ease, transform .2s var(--ease-in), background-color .2s ease;
   }
 }
 
 /* Skip link (a11y) */
 .skip-link {
   position: absolute; left: -9999px; top: 12px; z-index: 100;
-  padding: 12px 20px; background: var(--color-accent); color: #fff;
+  padding: 12px 20px; background: #6457E5; color: #fff;
   border-radius: 8px; font-weight: 500; font-size: 14px;
 }
 .skip-link:focus { left: 12px; }
@@ -146,10 +147,48 @@ details summary::-webkit-details-marker { display: none; }
 img[src*="s2/favicons"] { aspect-ratio: 1 / 1; width: 16px; height: 16px; }
 
 /* Nav scrollspy : lien de la section active (index éditorial) */
+#nav-menu-home a[href^="#"] { position: relative; }
+#nav-menu-home a[href^="#"]::before {
+  content: ""; position: absolute; width: 5px; height: 5px; left: -11px; top: 50%;
+  border-radius: 9999px; background: var(--color-accent);
+  transform: translateY(-50%) scale(.6); opacity: 0;
+  pointer-events: none; transition: transform .2s var(--ease-in), opacity .2s ease;
+}
 #nav-menu-home a.nav-active { color: var(--color-text); }
-#nav-menu-home a.nav-active::before {
-  content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 7px;
-  border-radius: 9999px; background: var(--color-accent); vertical-align: middle;
+#nav-menu-home a.nav-active::before { transform: translateY(-50%) scale(1); opacity: 1; }
+
+/* Micro-motion : aucune section ni aucun texte masqués avant le JS. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes liut-reveal {
+    from { opacity: .84; translate: 0 8px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes liut-marker {
+    0% { scale: .86; }
+    55% { scale: 1.16; }
+    100% { scale: 1; }
+  }
+  [data-motion="duo"].motion-entered,
+  [data-motion="card"].motion-entered {
+    animation: liut-reveal .32s var(--ease-in) var(--motion-delay, 0ms) backwards;
+  }
+  [data-motion="step"].motion-entered > [data-motion-marker] {
+    animation: liut-marker .34s var(--ease-in);
+  }
+  [data-motion-delay="1"] { --motion-delay: 40ms; }
+  [data-motion-delay="2"] { --motion-delay: 80ms; }
+  [data-motion="duo"][data-motion-delay="1"] { --motion-delay: 60ms; }
+  [data-motion-arrow] {
+    display: inline-block; transition: color .2s ease, transform .22s var(--ease-in);
+  }
+  #offres a:focus-visible [data-motion-arrow] { transform: translate(2px, -2px); }
+  @media (hover: hover) and (pointer: fine) {
+    #offres a:hover [data-motion-arrow] { transform: translate(2px, -2px); }
+  }
+  @media (max-width: 639px) {
+    [data-motion-delay] { --motion-delay: 0ms; }
+    [data-motion="duo"][data-motion-delay="1"] { --motion-delay: 0ms; }
+  }
 }
 
 /* prefers-reduced-motion : désactivé (pas réduit) */
