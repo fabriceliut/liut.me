@@ -201,46 +201,20 @@ document.querySelectorAll('details').forEach((d) => {
     });
 })();
 
-// 9. Ebook EPUB : téléchargement local, avec la page source en repli
+// 9. Finitions au scroll : révélation unique, contenu visible même sans JS.
 (function () {
-    const links = document.querySelectorAll('.js-ebook-download');
-    links.forEach((link) => link.addEventListener('click', async (event) => {
-        event.preventDefault();
-        if (link.getAttribute('aria-busy') === 'true') return;
-        const fallback = link.href;
-        const original = link.innerHTML;
-        link.setAttribute('aria-busy', 'true');
-        link.innerHTML = 'Préparation…';
-        try {
-            const manifestUrl = new URL(link.dataset.ebookManifest, document.baseURI);
-            const manifest = await fetch(manifestUrl).then((response) => {
-                if (!response.ok) throw new Error('manifest');
-                return response.json();
-            });
-            const chunks = await Promise.all(Array.from({ length: manifest.chunks }, (_, index) =>
-                fetch(new URL(`${manifest.prefix}${String(index).padStart(2, '0')}.txt`, manifestUrl)).then((response) => {
-                    if (!response.ok) throw new Error('chunk');
-                    return response.text();
-                })
-            ));
-            const binary = Uint8Array.from(atob(chunks.join('')), (char) => char.charCodeAt(0));
-            const blobUrl = URL.createObjectURL(new Blob([binary], { type: manifest.type }));
-            const download = document.createElement('a');
-            download.href = blobUrl;
-            download.download = manifest.filename;
-            document.body.appendChild(download);
-            download.click();
-            download.remove();
-            // Laisse le temps au navigateur de démarrer le téléchargement
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-            link.innerHTML = 'Ebook téléchargé <span aria-hidden="true">✓</span>';
-        } catch (error) {
-            link.innerHTML = original;
-            window.open(fallback, '_blank', 'noopener,noreferrer');
-        } finally {
-            link.removeAttribute('aria-busy');
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+    const elements = document.querySelectorAll('[data-motion]');
+    if (!elements.length) return;
+    const io = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const el = entry.target;
+            io.unobserve(el);
+            el.classList.add('motion-entered');
         }
-    }));
+    }, { threshold: 0.12 });
+    elements.forEach((el) => io.observe(el));
 })();
 
 // 10. Scrollspy nav : surligne la section active (index éditorial)
@@ -252,7 +226,12 @@ document.querySelectorAll('details').forEach((d) => {
         .map((id) => document.getElementById(id))
         .filter(Boolean);
     if (!sections.length) return;
-    const setActive = (id) => links.forEach((a) => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+    const setActive = (id) => links.forEach((a) => {
+        const active = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('nav-active', active);
+        if (active) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+    });
     const io = new IntersectionObserver((entries) => {
         const visible = entries.filter((e) => e.isIntersecting)
             .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
