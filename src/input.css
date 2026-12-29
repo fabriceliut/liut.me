@@ -205,7 +205,7 @@ img[src*="s2/favicons"] { aspect-ratio: 1 / 1; width: 16px; height: 16px; }
 /* Books — editorial resource cards */
 .books-section { background: #0E0F11; }
 .books-intro { position: relative; }
-.books-section .grid { grid-template-columns: 1fr; }
+.books-section .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .book-card {
   position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(220px, 28%) 1fr;
   min-height: 100%; background: rgba(20, 21, 24, .86);
@@ -237,6 +237,23 @@ img[src*="s2/favicons"] { aspect-ratio: 1 / 1; width: 16px; height: 16px; }
 .book-card-cta { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; color: var(--color-text); font-size: 14px; font-weight: 600; white-space: nowrap; transition: color .25s ease, gap .25s ease; }
 .book-card-cta:hover { color: var(--color-accent); gap: 10px; }
 
+.book-card--archipel { grid-column: 1 / -1; }
+.book-card--archipel .book-card-title { font-size: clamp(1.7rem, 3vw, 2.25rem); }
+.book-card:not(.book-card--archipel) .book-card-media::after { background: linear-gradient(35deg, #10151499, transparent 33%); }
+.book-card--territoire .book-card-media { background: #d3ded5; }
+.book-card--playbook .book-card-media img, .book-card--territoire img { object-fit: contain; padding: 18px 24px; filter: drop-shadow(0 6px 9px #10241d38); }
+.book-card:not(.book-card--archipel) { display: flex; flex-direction: column; }
+.book-card:not(.book-card--archipel) .book-card-media {
+  min-height: 0; height: 210px; aspect-ratio: auto; border-right: 0; border-bottom: 1px solid var(--color-border);
+}
+.book-card:not(.book-card--archipel) .book-card-title { font-size: 1.35rem; max-width: none; }
+@media (max-width: 900px) {
+  .book-card-footer { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .books-section .grid { grid-template-columns: 1fr; }
+  .book-card:not(.book-card--archipel) .book-card-media { height: 185px; }
+}
 @media (max-width: 760px) {
   .book-card { display: flex; flex-direction: column; }
   .book-card-media { aspect-ratio: 16 / 9; min-height: 220px; border-right: 0; border-bottom: 1px solid var(--color-border); }
